@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-type="software">
 <head>
   <meta charset="utf-8">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#060d17">
-  <meta name="description" content="来点胖之家做表情、拍合照、试发型，收藏喜欢的动图和魔兽海报。">
+  <meta name="description" content="来点胖之家抽卡、测人格、玩小游戏，解锁隐藏彩蛋。还能做表情、拍合照、试发型。">
   <title>点胖之家 · 点胖贴纸社</title>
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABWElEQVR42u1aMRLCMAxrfHkPEy9ggJ2HssPAC5j4EEzZaNOQyHZraW3jixTHqVNNE0EQBEEQRFCknsH3w+nz79jL+5k8CCAW5EeMNxVg1OQ9iCDWk7YWQaIXQeEpsLGiNfqkSXsk3iKE7J18jYfsnXyNj0Qgv8RLopCf45e1J3B+3WafPY7XIXFb4iSt1V8i3ivEr9i1GOVkyJYrXhvTkxEuvgT/IT9yvOkWaN3rvbWhtQaULQARYI5MK5FRBdK0BrROvryrkf6QGoCaOCqueFp9ZMqrCIBOW0R88bj6mlnAKzEKQAEoQOheQDxVfYv44rEd3vSnMCoLUHGz5jVYTzfI+4AJ87MEeic4YjVRqV8ECN8LZK12GHkr7L4IrhVCk7jZjxELkuwF1grgxbo2KfoFmAFeDYxabhHx7OLUsMqIdysr2ickW/DzIk1S4W1yBEEQBEEQYfEF87+ugnx99RkAAAAASUVORK5CYII=">
   <link rel="stylesheet" href="style.css">
@@ -24,6 +26,15 @@
   <script defer src="remix.js"></script>
   <script defer src="duo.js"></script>
   <script defer src="stage.js"></script>
+  <link rel="stylesheet" href="arcade-icons.css">
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="quiz.css">
+  <link rel="stylesheet" href="runner.css">
+  <link rel="stylesheet" href="hunt.css">
+  <script defer src="arcade.js"></script>
+  <script defer src="quiz.js"></script>
+  <script defer src="runner.js"></script>
+  <script defer src="hunt.js"></script>
   <script defer src="site.js"></script>
 </head>
 <body data-room="home">
@@ -32,15 +43,27 @@
     <div class="mast-inner">
       <a class="brand" href="#home" aria-label="点胖之家首页">点胖之家</a>
       <nav id="mainNav" aria-label="主导航">
+        <a class="dp-to-play" href="#cards"><i class="dp-i dp-device-gamepad-2"></i>游乐场</a>
         <a href="#works">贴纸墙</a>
         <a href="#booth">合拍馆</a>
         <a href="#salon">发型馆</a>
         <a href="#simulator">角色模拟器</a>
       </nav>
+      <a class="dp-pocket" href="#cards"><i class="dp-i dp-device-gamepad-2"></i>游乐场</a>
       <a class="saved-link" href="#favorites" aria-label="我的收藏"><i class="icon heart" aria-hidden="true"></i><span>我的收藏</span><b id="favCount" hidden></b></a>
       <button id="menuToggle" aria-controls="mainNav" aria-expanded="false" aria-label="展开菜单" type="button"><i class="icon menu"></i></button>
     </div>
   </header>
+  <nav id="playNav" aria-label="游乐场" hidden>
+  <div class="dp-tabs">
+    <a href="#cards"><i class="dp-i dp-cards"></i>抽卡机</a>
+    <a href="#quiz"><i class="dp-i dp-mood-crazy-happy"></i>人格测试</a>
+    <a href="#run"><i class="dp-i dp-run"></i>点胖快跑</a>
+    <a href="#hunt"><i class="dp-i dp-zoom-scan"></i>寻找点胖</a>
+    <a href="#eggs"><i class="dp-i dp-egg-cracked"></i><span>彩蛋<small id="dpEggCount"></small></span></a>
+  </div>
+  <button id="dpSound" type="button" aria-label="开启游戏音效"><i class="dp-i dp-volume-off"></i></button>
+</nav>
   <main>
     <section id="home" class="night" aria-labelledby="nightTitle" tabindex="-1">
       <h1 id="nightTitle" class="sr-only">点胖贴纸社</h1>
@@ -49,6 +72,7 @@
         <img fetchpriority="high" src="assets/hero/night.webp" alt="霓虹雨夜里的点胖，戴着耳机，身披透亮的雨衣">
       </picture>
       <canvas id="rain" aria-hidden="true"></canvas>
+      <button type="button" id="dpFace" aria-label="戳戳点胖"></button>
       <div class="night-actions">
         <button class="make night-make" data-remix="surprise" type="button">做个表情<i class="icon arrow"></i></button>
         <a class="go-wall" href="#works">逛贴纸墙</a>
@@ -56,9 +80,10 @@
       <div class="soundbar" role="group" aria-label="首页配乐《霓虹雨夜》">
         <audio id="track" preload="none" loop src="assets/audio/night.mp3"></audio>
         <button id="soundToggle" type="button" aria-label="播放配乐" title="播放配乐《霓虹雨夜》"><i class="icon play"></i></button>
+        <label for="seek">霓虹雨夜</label>
         <div class="scrubber">
           <canvas id="wave" aria-hidden="true"></canvas>
-          <input id="seek" type="range" min="0" max="38.4" value="0" step="0.05" aria-label="配乐进度">
+          <input id="seek" type="range" min="0" max="38.4" value="0" step="0.05" aria-label="霓虹雨夜配乐进度">
         </div>
         <span class="sr-only" id="soundStatus" role="status"></span>
       </div>
@@ -86,7 +111,7 @@
         <button id="shuffle" type="button"><i class="icon shuffle"></i>换个表情</button>
         <span id="reaction" class="sr-only" role="status"></span>
       </div>
-      <div id="album" class="wrap">
+      <div id="favorites"><div id="album" class="wrap">
         <div class="collection-head">
           <div class="album-title"><h2 id="galleryTitle" tabindex="-1">贴纸墙</h2><span id="resultCount" aria-live="polite"></span></div>
           <div class="filters" aria-label="作品分类" role="group">
@@ -97,7 +122,7 @@
           </div>
         </div>
         <div class="work-grid" id="workGrid"></div>
-        <noscript>请开启 JavaScript 查看作品和下载原图。</noscript>
+        <noscript>请开启 JavaScript 查看作品和下载原图。</noscript></div>
       </div>
     </section>
     <section class="salon" id="salon" aria-labelledby="salonTitle" hidden><div id="filmStage" aria-label="点胖发型馆"></div>
@@ -188,6 +213,39 @@
         </section>
       </div>
     </section>
+    <section id="cards" hidden tabindex="-1" aria-labelledby="dpTitle">
+      <div class="dp-scene">
+        <div class="dp-sparks" aria-hidden="true"></div>
+        <div class="dp-lead">
+          <div class="dp-edition"><i></i>DIANPANG <b>/</b> VOL. 01</div>
+          <h1 id="dpTitle"><span>点胖</span><strong>抽卡机</strong></h1>
+          <div class="dp-line" id="dpDaily"></div>
+        </div>
+        <div class="dp-stage">
+          <div class="dp-fan" id="dpFan">
+            <div class="dp-wing dp-left" aria-hidden="true"></div>
+            <div class="dp-wing dp-right" aria-hidden="true"></div>
+            <button id="dpFlip" aria-label="翻转展示卡" type="button"></button>
+          </div>
+        </div>
+        <div class="dp-desk">
+          <div class="dp-keys">
+            <button type="button" class="dp-btn dp-hot" id="dpDraw"><i class="dp-i dp-cards"></i>抽一张</button>
+            <button type="button" class="dp-btn dp-five" id="dpFive"><i class="dp-i dp-stack-2"></i>五连抽</button>
+          </div>
+          <div class="dp-tools">
+            <button type="button" id="dpBook"><i class="dp-i dp-book-2"></i>我的图鉴 <b id="dpBookCount">0 / 9</b></button>
+            <button type="button" id="dpRules"><i class="dp-i dp-info-circle"></i>抽卡规则</button>
+          </div>
+          <span id="dpNoStore" hidden>浏览器已关闭本地存储，进度只保留到本次页面关闭。</span>
+        </div>
+        <div class="dp-fan-tag"><i></i>轻触卡面翻转<i></i></div>
+      </div>
+    </section>
+    <section id="quiz" hidden tabindex="-1" aria-label="点胖人格测试"></section>
+    <section id="run" hidden tabindex="-1" aria-label="点胖快跑"></section>
+    <section id="hunt" hidden tabindex="-1" aria-label="寻找点胖"></section>
+    <section id="eggs" hidden tabindex="-1" aria-label="隐藏彩蛋"></section>
     <section class="simulator-room" id="simulator" aria-label="魔兽世界无限服角色模拟器" tabindex="-1" hidden>
       <div id="simulatorHost"></div>
     </section>
@@ -232,6 +290,9 @@
       <div class="viewer-nav"><button id="viewPrevious" type="button"><i class="icon back"></i>上一件</button><button id="editThis" type="button" hidden>改台词</button><button id="saveThis" type="button"><i class="icon heart"></i><span>收藏</span></button><button id="viewNext" type="button">下一件<i class="icon arrow"></i></button></div>
     </div>
   </dialog>
+  <dialog id="dpModal" aria-labelledby="dpModalTitle"></dialog>
+  <div id="dpNotice" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
+
 

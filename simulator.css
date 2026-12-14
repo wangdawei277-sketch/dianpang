@@ -23,8 +23,9 @@ body.simulator-open {
   display: none;
 }
 
-.simulator-room:focus {
-  outline: none;
+.simulator-room:focus-visible {
+  outline: 3px solid #ff3978;
+  outline-offset: -3px;
 }
 
 #simulatorFrame {
