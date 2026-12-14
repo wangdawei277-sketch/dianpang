@@ -9,7 +9,7 @@
   <meta name="description" content="来点胖之家抽卡、测人格、玩小游戏，解锁隐藏彩蛋。还能做表情、拍合照、试发型。">
   <title>点胖之家 · 点胖贴纸社</title>
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABWElEQVR42u1aMRLCMAxrfHkPEy9ggJ2HssPAC5j4EEzZaNOQyHZraW3jixTHqVNNE0EQBEEQRFCknsH3w+nz79jL+5k8CCAW5EeMNxVg1OQ9iCDWk7YWQaIXQeEpsLGiNfqkSXsk3iKE7J18jYfsnXyNj0Qgv8RLopCf45e1J3B+3WafPY7XIXFb4iSt1V8i3ivEr9i1GOVkyJYrXhvTkxEuvgT/IT9yvOkWaN3rvbWhtQaULQARYI5MK5FRBdK0BrROvryrkf6QGoCaOCqueFp9ZMqrCIBOW0R88bj6mlnAKzEKQAEoQOheQDxVfYv44rEd3vSnMCoLUHGz5jVYTzfI+4AJ87MEeic4YjVRqV8ECN8LZK12GHkr7L4IrhVCk7jZjxELkuwF1grgxbo2KfoFmAFeDYxabhHx7OLUsMqIdysr2ickW/DzIk1S4W1yBEEQBEEQYfEF87+ugnx99RkAAAAASUVORK5CYII=">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=03f8ea616a">
   <link rel="stylesheet" href="salon.css">
   <link rel="stylesheet" href="simulator.css">
   <script defer src="catalog.js"></script>
@@ -25,7 +25,9 @@
   <script defer src="film.js"></script>
   <script defer src="remix.js"></script>
   <script defer src="duo.js"></script>
-  <script defer src="stage.js"></script>
+  <link rel="stylesheet" href="breath.css?v=a4b92b7f6d">
+  <script defer src="breath.js?v=c7945bb521"></script>
+  <script defer src="stage.js?v=db795e3e54"></script>
   <link rel="stylesheet" href="arcade-icons.css">
   <link rel="stylesheet" href="arcade.css">
   <link rel="stylesheet" href="quiz.css">
@@ -85,6 +87,7 @@
           <canvas id="wave" aria-hidden="true"></canvas>
           <input id="seek" type="range" min="0" max="38.4" value="0" step="0.05" aria-label="霓虹雨夜配乐进度">
         </div>
+        <button type="button" id="motionToggle" aria-label="呼吸和雨丝动效" aria-pressed="false"><span>动效</span><i aria-hidden="true"></i></button>
         <span class="sr-only" id="soundStatus" role="status"></span>
       </div>
     </section>

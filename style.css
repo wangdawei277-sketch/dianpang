@@ -289,10 +289,18 @@ dialog::backdrop,#viewer::backdrop {background:rgba(6,11,25,.76);backdrop-filter
   .portal {height:min(125vw,66svh);object-position:center 45%;min-height:0}
   .studio-type {min-height:calc(100svh - var(--nav-h) - min(125vw,66svh));align-content:center;gap:clamp(17px,3svh,32px) 6vw}
 }
-/* Keep the portrait proportional above the title on tablets. */
+/* One continuous camera on portrait tablets. Extend only the distant alley
+   beyond the left edge so the earpiece and lettering cannot double up. */
 @media (59/100 <= aspect-ratio < 9/10) {
-  .night-art img {height:min(175vw,130%);top:0;object-fit:fill}
-  .night-art::after {content:"";position:absolute;inset:0;background:url("assets/hero/night-mobile.webp") center / 100% 100% no-repeat;mask-image:linear-gradient(transparent 40%,black 52%)}
+  .night-art {width:min(100vw,70svh);height:111%;top:-5%;right:0;left:auto}
+  .night-actions {left:max(7vw,calc(100vw - 64svh));top:80%}
+  .night #dpFace {width:min(48vw,33svh);left:auto;right:4%;top:10%;height:28%}
+}
+@media (7/10 < aspect-ratio < 9/10) {
+  .night::before {content:"";position:absolute;inset:-6% 56% -6% -5%;z-index:-3;
+    background:linear-gradient(90deg,#00101eaa,#0002),url("assets/hero/night.webp") 52% 48% / auto 100%;
+    filter:blur(12px) brightness(.68)}
+  .night-art {mask-image:linear-gradient(90deg,transparent,#000 10%)}
 }
 @media (9/10 <= aspect-ratio <= 5/4) {
   .night-art {height:70vw;top:calc(50% - 35vw);width:115%;mask-image:linear-gradient(transparent,black 7%,black 85%,transparent)}

@@ -7,6 +7,19 @@
   const ctx = wave.getContext('2d'), drops = rain.getContext('2d');
   const peaks = window.nightPeaks;
   const home = get('home');
+  const motion = get('motionToggle');
+  const prefName='dianpang:portrait-motion';
+  let optIn=null;
+  try { if (localStorage.getItem(prefName)==='off') optIn=false; } catch {}
+  const moving=()=>optIn ?? !reduced.matches;
+  motion.onclick=()=>{
+    optIn=!moving();
+    try {
+      if(optIn)localStorage.removeItem(prefName);
+      else localStorage.setItem(prefName,'off');
+    }catch{}
+    resetView();
+  };
   const streaks = Array.from({ length:130 }, () => ({
     x:Math.random(), y:Math.random(), size:.32 + Math.random() * .68
   }));
@@ -48,7 +61,8 @@
       const delta = Math.min(50,t-lastDraw);
       lastDraw=t;
       if (!track.paused) updateTime();
-      if (!reduced.matches) {
+      if (moving()) {
+        window.DPNight?.advance(delta);
         drops.clearRect(0,0,rain.width,rain.height);
         for (const line of streaks) {
           line.y=(line.y+delta*.00076*line.size)%1.12;
@@ -62,7 +76,7 @@
         }
       }
     }
-    if (!reduced.matches || !track.paused) frame=requestAnimationFrame(paintScene);
+    if (moving() || !track.paused) frame=requestAnimationFrame(paintScene);
   }
   function resetView(){
     cancelAnimationFrame(frame);
@@ -70,6 +84,10 @@
       track.pause();
       return;
     }
+    motion.setAttribute('aria-pressed',String(moving()));
+    motion.title=moving()?'暂停呼吸和雨丝':'开启呼吸和雨丝';
+    window.DPNight?.sync(moving());
+    lastDraw=performance.now()-34;
     rain.width=home.clientWidth;
     rain.height=home.clientHeight;
     wave.width=wave.clientWidth*2;
@@ -80,7 +98,7 @@
   window.addEventListener('dianpang:room',resetView);
   window.addEventListener('resize',resetView);
   document.addEventListener('visibilitychange',resetView);
-  reduced.addEventListener('change',resetView);
+  reduced.addEventListener('change',()=>{if(reduced.matches)optIn=null;resetView()});
   player.addEventListener('click',async () => {
     if (!track.paused) { track.pause(); return; }
     try {
