@@ -16,6 +16,40 @@
     const close = document.getElementById('viewClose');
     const previous = document.getElementById('viewPrevious');
     const next = document.getElementById('viewNext');
+    const favoritesKey='dianpang:favorites:v1';
+    const saved = new Set();
+    try {
+      const data = JSON.parse(localStorage.getItem(favoritesKey) || '[]');
+      for(const work of works) if(data.includes(work.id)) saved.add(work.id);
+    } catch { /* Session-only favorites when browser storage is unavailable. */ }
+    const favoriteCount = document.getElementById('favCount');
+    const heart = document.getElementById('saveThis');
+    const edit = document.getElementById('editThis');
+    const isSavedPage = () => location.hash === '#favorites';
+    const editable = ['shrug','hello','surprise','clockout','happy'];
+    function updateCount() {
+      favoriteCount.textContent = saved.size;
+      favoriteCount.hidden = !saved.size;
+    }
+    function showSaved(control,work) {
+      const pressed = saved.has(work.id);
+      control.setAttribute('aria-pressed',String(pressed));
+      control.setAttribute('aria-label',(pressed?'取消收藏':'收藏')+'《'+work.title+'》');
+      if (control === heart) control.querySelector('span').textContent = pressed?'已收藏':'收藏';
+    }
+    function toggle(work) {
+      if(saved.has(work.id)) saved.delete(work.id);
+      else saved.add(work.id);
+      try { localStorage.setItem(favoritesKey, JSON.stringify([...saved])); }
+      catch { /* Current-tab state still works. */ }
+      updateCount();
+      if (viewer.open) showSaved(heart,work);
+      const control=grid.querySelector('[data-save="'+work.id+'"]');
+      if (control) showSaved(control,work);
+      if (!viewer.open && isSavedPage()) filterWorks(category);
+    }
+    updateCount();
+    let category='all';
     let visible = [];
     let position = -1;
     let opener = null;
@@ -142,7 +176,8 @@
       thumbnail.src = work.thumb || work.src;
       frame.append(thumbnail);
       if (work.category === 'motion') {
-        const play = span('work-play', '▶');
+        const play = span('work-play');
+        play.append(span('icon play'));
         play.setAttribute('aria-hidden', 'true');
         frame.append(play);
       }
@@ -156,11 +191,22 @@
         viewer.showModal();
         close.focus({ preventScroll: true });
       });
-      return card;
+      const tile = document.createElement('div');
+      tile.className='tile';
+      const save=document.createElement('button');
+      save.type='button';
+      save.className='tile-save';
+      save.dataset.save=work.id;
+      save.append(span('icon heart'));
+      showSaved(save,work);
+      save.onclick=()=>toggle(work);
+      tile.append(card,save);
+      return tile;
     }
 
-    function filterWorks(category) {
-      visible = works.filter(work => category === 'all' || work.category === category);
+    function filterWorks(key) {
+      category=key;
+      visible = works.filter(work => (!isSavedPage() || saved.has(work.id)) && (category === 'all' || work.category === category));
       for (const filter of filters) {
         const active = filter.dataset.category === category;
         filter.classList.toggle('is-active', active);
@@ -171,7 +217,12 @@
       if (!visible.length) {
         const message = document.createElement('p');
         message.className = 'gallery-empty';
-        message.textContent = '暂时没有作品。';
+        message.textContent = !saved.size ? '点一下作品上的爱心，就能收藏到这里。' : '这个分类里还没有收藏。';
+        const go = document.createElement('a');
+        go.className = 'primary-link';
+        go.href = '#works';
+        go.textContent = '去逛贴纸墙';
+        message.append(go);
         cards.append(message);
       }
       grid.replaceChildren(cards);
@@ -202,6 +253,8 @@
         }
       };
       image.src = work.src;
+      showSaved(heart,work);
+      edit.hidden = !editable.includes(work.id);
       prepareDownload(work);
       previous.disabled = next.disabled = visible.length < 2;
     }
@@ -214,6 +267,13 @@
     for (const filter of filters) {
       filter.addEventListener('click', () => filterWorks(filter.dataset.category));
     }
+    heart.addEventListener('click',()=>toggle(visible[position]));
+    edit.addEventListener('click',()=>{
+      const work=visible[position];
+      viewer.close();
+      window.openRemix(work.id);
+    });
+    window.addEventListener('dianpang:gallery',()=>filterWorks('all'));
     previous.addEventListener('click', () => step(-1));
     next.addEventListener('click', () => step(1));
     close.addEventListener('click', () => viewer.close());
@@ -235,7 +295,8 @@
       releaseDownload();
       image.onerror = null;
       image.removeAttribute('src');
-      if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+      if (isSavedPage()) filterWorks(category);
+      if (opener && opener.isConnected && !document.querySelector('dialog[open]')) opener.focus({ preventScroll: true });
       opener = null;
       position = -1;
     });

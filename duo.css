@@ -1,0 +1,77 @@
+body:has(#comboDialog[open]) { overflow: hidden; }
+dialog#comboDialog {
+  position: fixed;
+  inset: 0;
+  padding: clamp(14px, 2.2vw, 26px);
+  margin: auto;
+  width: min(740px, calc(100% - 28px), max(440px, 105dvh - 220px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #faf9f3;
+  color: #121318;
+  border: 3px solid #121318;
+  border-radius: 22px;
+  box-shadow: 5px 5px 0 #121318;
+}
+#comboDialog::backdrop { background: rgb(8 12 28 / 70%); backdrop-filter: blur(6px); }
+#comboDialog .combo-head, #comboDialog .zoom-line, #comboDialog .combo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+#comboHeading { font: 900 clamp(23px, 4vw, 32px)/1.2 var(--display, sans-serif); margin: 0; }
+#comboDialog #closeCombo {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #121318;
+  background: white;
+  color: #121318;
+  border-radius: 50%;
+}
+#comboDialog #closeCombo:hover { background: #ffe13b; }
+#comboDialog #duo {
+  margin-top: 16px;
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 1px 7px #0a143029;
+}
+#comboDialog #duo:active { cursor: grabbing; }
+#comboDialog #duo:focus-visible { outline: 3px solid #2346ec; outline-offset: 3px; }
+#comboDialog p { font-size: 13px; line-height: 1.5; color: #56565f; margin: 14px 0 2px; }
+#comboDialog .zoom-line { font-size: 14px; font-weight: 800; }
+#comboDialog #photoZoom { flex: 1; height: 44px; accent-color: #2346ec; min-width: 0; cursor: pointer; }
+#comboDialog .combo-actions { margin-top: 10px; }
+#comboDialog .combo-actions button {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 6px;
+  background: white;
+  color: #121318;
+  border: 2px solid #121318;
+  border-radius: 30px;
+  font-size: clamp(14px, 2vw, 16px);
+  font-weight: 800;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+#comboDialog #saveCombo { background: #ffe13b; box-shadow: 2px 3px 0 #121318; }
+#comboDialog #saveCombo:hover { transform: translateY(-2px); }
+#comboDialog #repick:hover { color: #2346ec; }
+#comboStatus:empty, #duoNotice:empty { display: none; }
+#duoNotice { color: inherit; font-size: 13px; }
+@media (max-width: 480px) {
+  #comboDialog .combo-actions { gap: 10px; }
+  #comboDialog p { font-size: 12px; }
+}
+

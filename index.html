@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#a4e9ec">
-  <meta name="description" content="点胖之家收藏了表情包、动图和魔兽海报，也可以给点胖试发型，搭配魔兽世界无限服角色方案。">
-  <title>点胖之家 · 点胖合拍馆</title>
+  <meta name="theme-color" content="#060d17">
+  <meta name="description" content="来点胖之家做表情、拍合照、试发型，收藏喜欢的动图和魔兽海报。">
+  <title>点胖之家 · 点胖贴纸社</title>
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABWElEQVR42u1aMRLCMAxrfHkPEy9ggJ2HssPAC5j4EEzZaNOQyHZraW3jixTHqVNNE0EQBEEQRFCknsH3w+nz79jL+5k8CCAW5EeMNxVg1OQ9iCDWk7YWQaIXQeEpsLGiNfqkSXsk3iKE7J18jYfsnXyNj0Qgv8RLopCf45e1J3B+3WafPY7XIXFb4iSt1V8i3ivEr9i1GOVkyJYrXhvTkxEuvgT/IT9yvOkWaN3rvbWhtQaULQARYI5MK5FRBdK0BrROvryrkf6QGoCaOCqueFp9ZMqrCIBOW0R88bj6mlnAKzEKQAEoQOheQDxVfYv44rEd3vSnMCoLUHGz5jVYTzfI+4AJ87MEeic4YjVRqV8ECN8LZK12GHkr7L4IrhVCk7jZjxELkuwF1grgxbo2KfoFmAFeDYxabhHx7OLUsMqIdysr2ickW/DzIk1S4W1yBEEQBEEQYfEF87+ugnx99RkAAAAASUVORK5CYII=">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="salon.css">
@@ -16,72 +16,95 @@
   <script defer src="hairclip-styles.js"></script>
   <script defer src="salon-render.js"></script>
   <script defer src="salon.js"></script>
+  <link rel="stylesheet" href="film.css">
+  <link rel="stylesheet" href="remix.css">
+  <link rel="stylesheet" href="duo.css">
+  <script defer src="assets/audio/peaks.js"></script>
+  <script defer src="film.js"></script>
+  <script defer src="remix.js"></script>
+  <script defer src="duo.js"></script>
+  <script defer src="stage.js"></script>
   <script defer src="site.js"></script>
 </head>
-<body>
-  <a class="skip-link" href="#works">跳到作品相册</a>
+<body data-room="home">
+  <a class="skip-link" href="#home">跳到主要内容</a>
   <header class="masthead" id="top">
-    <div class="wrap mast-inner">
-      <a class="brand" href="#top" aria-label="点胖之家首页"><span class="camera-symbol" aria-hidden="true"><i></i></span>点胖之家</a>
-      <nav aria-label="主导航">
-        <a href="#salon">点胖发型馆</a>
+    <div class="mast-inner">
+      <a class="brand" href="#home" aria-label="点胖之家首页">点胖之家</a>
+      <nav id="mainNav" aria-label="主导航">
+        <a href="#works">贴纸墙</a>
+        <a href="#booth">合拍馆</a>
+        <a href="#salon">发型馆</a>
         <a href="#simulator">角色模拟器</a>
-        <a href="#booth">合拍馆</a><a href="#works">作品相册 <span aria-hidden="true">↘</span></a>
       </nav>
+      <a class="saved-link" href="#favorites" aria-label="我的收藏"><i class="icon heart" aria-hidden="true"></i><span>我的收藏</span><b id="favCount" hidden></b></a>
+      <button id="menuToggle" aria-controls="mainNav" aria-expanded="false" aria-label="展开菜单" type="button"><i class="icon menu"></i></button>
     </div>
   </header>
   <main>
-    <section class="hero" id="booth" aria-labelledby="boothTitle">
-      <div class="wrap hero-layout">
-        <div class="hero-copy">
-          <h1 id="boothTitle"><span>点胖<span class="heart-flourish" aria-hidden="true">♡</span></span><strong>合拍馆</strong></h1>
-          <p>点胖的表情包、动图和魔兽海报都在这儿。<br class="desktop-break">挑一张喜欢的，带回聊天框。</p>
-          <a href="#works" class="primary-link">翻开作品相册 <span aria-hidden="true">↘</span></a>
+    <section id="home" class="night" aria-labelledby="nightTitle" tabindex="-1">
+      <h1 id="nightTitle" class="sr-only">点胖贴纸社</h1>
+      <picture class="night-art">
+        <source media="(aspect-ratio < 9/10)" srcset="assets/hero/night-mobile.webp">
+        <img fetchpriority="high" src="assets/hero/night.webp" alt="霓虹雨夜里的点胖，戴着耳机，身披透亮的雨衣">
+      </picture>
+      <canvas id="rain" aria-hidden="true"></canvas>
+      <div class="night-actions">
+        <button class="make night-make" data-remix="surprise" type="button">做个表情<i class="icon arrow"></i></button>
+        <a class="go-wall" href="#works">逛贴纸墙</a>
+      </div>
+      <div class="soundbar" role="group" aria-label="首页配乐《霓虹雨夜》">
+        <audio id="track" preload="none" loop src="assets/audio/night.mp3"></audio>
+        <button id="soundToggle" type="button" aria-label="播放配乐" title="播放配乐《霓虹雨夜》"><i class="icon play"></i></button>
+        <div class="scrubber">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <input id="seek" type="range" min="0" max="38.4" value="0" step="0.05" aria-label="配乐进度">
         </div>
-        <div class="booth-area">
-          <div class="photo-stack" id="photoStack" data-scene="ready">
-            <div class="paper-back" aria-hidden="true"></div>
-            <div class="photo-print">
-              <div class="stage" role="img" aria-label="两个点胖穿着对称的棒球衫，各举起一只手在头顶上方合成爱心，另一只手分别搭在自己的腰前" id="portraitStage">
-                <div class="studio-backdrop" aria-hidden="true"></div>
-                <div class="actors" aria-hidden="true">
-                  <img id="actorLeft" class="actor actor-left" alt="" fetchpriority="high">
-                  <img id="actorRight" class="actor actor-right" alt="" fetchpriority="high">
-                </div>
-                <img class="game-portrait" id="gamePortrait" alt="" decoding="async">
-                <div class="photo-flash" id="photoFlash" aria-hidden="true"></div>
-                <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-              </div>
-              <div class="print-foot"><span class="status-line"><i aria-hidden="true"></i><span id="sceneLabel">双人合拍</span></span><span class="print-caption" id="printCaption">点胖 × 点胖</span></div>
-            </div>
-          </div>
-          <div class="booth-controls" aria-label="合拍开场控制">
-            <button id="replay" type="button"><b aria-hidden="true">↻</b> <span>再拍一次</span></button>
-            <span class="controls-sep" id="controlsSep" aria-hidden="true"></span>
-            <button id="skipIntro" type="button">跳过开场 <span aria-hidden="true">→</span></button>
-          </div>
-          <span class="sr-only" id="sceneAnnounce" aria-live="polite"></span>
+        <span class="sr-only" id="soundStatus" role="status"></span>
+      </div>
+    </section>
+    <section id="booth" class="studio" aria-labelledby="boothTitle" tabindex="-1" hidden>
+      <div class="studio-scene">
+        <picture class="portal-frame"><source media="(max-aspect-ratio: 7/10)" srcset="assets/hero/pop-mobile.webp"><img class="portal" src="assets/hero/pop.webp" loading="lazy" alt="身穿橙色卫衣的点胖从银色相框中伸手"></picture>
+        <div class="studio-type">
+          <h1 id="boothTitle">点胖<strong>合拍馆</strong></h1>
+          <button id="takePhoto" class="make take-photo" type="button"><i class="icon camera"></i>开始合拍</button>
+          <button type="button" class="photo-link" id="choosePhoto">和点胖合影<i class="icon arrow"></i></button>
+          <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden>
+          <span id="photoError" role="status"></span>
         </div>
       </div>
     </section>
-    <section class="collection" id="works" aria-labelledby="galleryTitle">
-      <div class="wrap">
-        <div class="collection-head"><h2 id="galleryTitle">作品相册</h2><span id="resultCount" aria-live="polite"></span></div>
-        <div class="filters" aria-label="作品分类" role="group">
-          <button type="button" class="filter is-active" data-category="all" aria-pressed="true">全部作品</button>
-          <button type="button" class="filter" data-category="sticker" aria-pressed="false">表情包</button>
-          <button type="button" class="filter" data-category="motion" aria-pressed="false">动图</button>
-          <button type="button" class="filter" data-category="poster" aria-pressed="false">魔兽海报</button>
+    <section id="works" class="collection" aria-labelledby="galleryTitle" tabindex="-1" hidden>
+      <div class="street" id="streetHero">
+        <img id="streetArt" src="assets/hero/street.webp" alt="戴像素墨镜的点胖，吃惊地举起双手" loading="lazy">
+        <h1><img class="lettering" alt="点胖贴纸社" src="assets/hero/club-mark.webp" loading="lazy"><span>点胖<strong>贴纸社</strong></span></h1>
+        <div class="street-actions">
+          <button type="button" class="make wall-make" id="makeCurrent"><i class="icon pencil"></i>做个表情<i class="icon arrow"></i></button>
+          <button id="showWall" type="button">逛贴纸墙<i class="icon down"></i></button>
+        </div>
+        <button id="shuffle" type="button"><i class="icon shuffle"></i>换个表情</button>
+        <span id="reaction" class="sr-only" role="status"></span>
+      </div>
+      <div id="album" class="wrap">
+        <div class="collection-head">
+          <div class="album-title"><h2 id="galleryTitle" tabindex="-1">贴纸墙</h2><span id="resultCount" aria-live="polite"></span></div>
+          <div class="filters" aria-label="作品分类" role="group">
+            <button type="button" class="filter is-active" data-category="all" aria-pressed="true">全部</button>
+            <button type="button" class="filter" data-category="sticker" aria-pressed="false">表情包</button>
+            <button type="button" class="filter" data-category="motion" aria-pressed="false">动图</button>
+            <button type="button" class="filter" data-category="poster" aria-pressed="false">魔兽海报</button>
+          </div>
         </div>
         <div class="work-grid" id="workGrid"></div>
         <noscript>请开启 JavaScript 查看作品和下载原图。</noscript>
       </div>
     </section>
-    <section class="salon" id="salon" aria-labelledby="salonTitle" hidden>
+    <section class="salon" id="salon" aria-labelledby="salonTitle" hidden><div id="filmStage" aria-label="点胖发型馆"></div>
       <div class="wrap">
         <div class="salon-heading">
-          <h1 id="salonTitle" tabindex="-1">点胖<span>发型馆</span></h1>
-          <p>试试 HairCLIP 的 44 款发型，或回看点胖原有的 6 款造型。</p>
+          <h1 id="salonTitle" tabindex="-1">造型<span>工作台</span></h1>
+          <p>选好发型后，还能调发色、蓬松度和光泽。</p>
         </div>
 
         <div class="salon-desk">
@@ -169,14 +192,46 @@
       <div id="simulatorHost"></div>
     </section>
   </main>
-  <footer><div class="wrap foot-inner"><a class="brand" href="#top"><span class="camera-symbol" aria-hidden="true"><i></i></span>点胖之家</a><a class="to-top" href="#top">回到顶部 ↑</a></div></footer>
+  <footer><div class="wrap foot-inner"><a class="brand" href="#home">点胖之家</a><button class="to-top" type="button">回到顶部<i class="icon up"></i></button></div></footer>  <dialog id="photoDialog" aria-label="点胖合拍">
+    <div class="booth-area">
+      <button type="button" class="close-round" id="closeBooth" aria-label="关闭合拍"><i class="icon cross"></i></button>
+      <div class="photo-stack" id="photoStack" data-scene="ready">
+        <div class="stage" id="portraitStage" role="img" aria-label="两个点胖各举一只手在头顶上方比心，另一只手搭在腰前">
+          <div class="studio-backdrop"></div>
+          <div class="actors">
+            <img id="actorLeft" class="actor actor-left" alt="">
+            <img id="actorRight" class="actor actor-right" alt="">
+          </div>
+          <img class="game-portrait" id="gamePortrait" alt="">
+          <div class="photo-flash" id="photoFlash"></div>
+        </div>
+        <div class="print-foot"><span id="sceneLabel">双人合拍</span><span id="printCaption">点胖 × 点胖</span></div>
+      </div>
+      <div class="booth-controls">
+        <button id="replay" type="button"><i class="icon replay"></i>再拍一次</button>
+        <span class="controls-sep" id="controlsSep"></span>
+        <button id="skipIntro" type="button">跳过开场</button>
+        <button id="fromBooth" type="button">和点胖合影<i class="icon arrow"></i></button>
+      </div>
+      <span class="sr-only" id="sceneAnnounce" aria-live="polite"></span>
+    </div>
+  </dialog>
+  <dialog id="comboDialog" aria-labelledby="comboHeading">
+    <div class="combo-head"><h2 id="comboHeading">和点胖合影</h2><button class="close-round" id="closeCombo" type="button" aria-label="关闭合影"><i class="icon cross"></i></button></div>
+    <canvas id="duo" width="1520" height="1024" aria-label="双人拍立得预览"></canvas>
+    <p>拖动调整照片位置，照片仅在当前设备处理。</p>
+    <label class="zoom-line">缩放<input id="photoZoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+    <div class="combo-actions"><button type="button" id="repick">换张照片</button><button type="button" class="primary-link" id="saveCombo">保存合影<i class="icon download"></i></button></div>
+    <p id="comboStatus" role="status"></p>
+  </dialog>
   <dialog id="viewer" aria-labelledby="viewTitle">
     <div class="viewer-shell">
-      <button type="button" class="viewer-close" id="viewClose" aria-label="关闭预览">×</button>
+      <button type="button" class="viewer-close" id="viewClose" aria-label="关闭预览"><i class="icon cross"></i></button>
       <div class="viewer-photo"><img id="viewImage" alt=""></div>
-      <div class="viewer-details"><div><h2 id="viewTitle"></h2><p id="viewMeta"></p></div><a id="viewDownload" class="primary-link" download>下载原文件 <span aria-hidden="true">↓</span></a></div>
-      <div class="viewer-nav"><button id="viewPrevious" type="button">← 上一件</button><button id="viewNext" type="button">下一件 →</button></div>
+      <div class="viewer-details"><div><h2 id="viewTitle"></h2><p id="viewMeta"></p></div><a id="viewDownload" class="primary-link" download>下载原文件 <i class="icon download"></i></a></div>
+      <div class="viewer-nav"><button id="viewPrevious" type="button"><i class="icon back"></i>上一件</button><button id="editThis" type="button" hidden>改台词</button><button id="saveThis" type="button"><i class="icon heart"></i><span>收藏</span></button><button id="viewNext" type="button">下一件<i class="icon arrow"></i></button></div>
     </div>
   </dialog>
 </body>
 </html>
+

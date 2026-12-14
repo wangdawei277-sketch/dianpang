@@ -1,61 +1,73 @@
 (() => {
   'use strict';
-
   const get = id => document.getElementById(id);
-  const homeTitle = document.title;
-  const navigation = document.querySelector('.masthead nav');
-  const skip = document.querySelector('.skip-link');
-  const toTop = document.querySelector('.to-top');
-  let previousRoom;
-
+  const nav = get('mainNav');
+  const menu = get('menuToggle');
+  const titles = {
+    home: '点胖贴纸社', works: '贴纸墙', booth: '合拍馆', salon: '发型馆',
+    simulator: '角色模拟器', favorites: '我的收藏'
+  };
+  const theme = { home: '#060d17', works: '#103fed', favorites: '#faf5e7' };
+  function menuOpen(open) {
+    nav.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? '收起菜单' : '展开菜单');
+  }
+  menu.addEventListener('click', () => menuOpen(!nav.classList.contains('open')));
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) menuOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      menuOpen(false);
+      menu.focus();
+    }
+  });
+  document.querySelector('.to-top').onclick = () => window.scrollTo({top:0, behavior:'instant'});
   function mountSimulator() {
     const host = get('simulatorHost');
     if (host.firstElementChild) return;
     const frame = document.createElement('iframe');
     frame.id = 'simulatorFrame';
     frame.title = '魔兽世界无限服角色模拟器';
-    const embedded = get('simulatorDocument');
-    if (embedded) {
-      frame.srcdoc = JSON.parse(embedded.textContent);
-      embedded.remove();
-    } else {
-      frame.src = 'assets/simulator/character.html';
-    }
+    frame.src = 'assets/simulator/character.html';
     host.append(frame);
   }
-
+  const rooms = ['home','works','booth','salon','simulator'];
   function route() {
-    const hash = location.hash;
-    const room = hash === '#simulator' ? 'simulator' : hash === '#salon' ? 'salon' : 'home';
-    const isTool = room !== 'home';
-    const isSimulator = room === 'simulator';
-    const title = isSimulator ? '角色模拟器' : '点胖发型馆';
-    document.body.classList.toggle('simulator-open', isSimulator);
-    get('booth').hidden = get('works').hidden = isTool;
-    get('salon').hidden = room !== 'salon';
-    get('simulator').hidden = !isSimulator;
-    document.title = isTool ? title + ' · 点胖之家' : homeTitle;
-    skip.href = isTool ? hash : '#works';
-    skip.textContent = isTool ? '跳到' + title : '跳到作品相册';
-    toTop.href = isTool ? hash : '#top';
-    for (const link of navigation.querySelectorAll('a')) {
-      if (link.hash === (hash && hash !== '#top' ? hash : '#booth')) link.setAttribute('aria-current', 'page');
+    const key = location.hash.slice(1);
+    const routeName = Object.hasOwn(titles,key) ? key : 'home';
+    const room = routeName === 'favorites' ? 'works' : routeName;
+    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+    menuOpen(false);
+    for (const name of rooms) get(name).hidden = room !== name;
+    document.body.dataset.room = routeName;
+    document.body.classList.toggle('simulator-open', room === 'simulator');
+    document.title = '点胖之家 · ' + titles[routeName];
+    document.querySelector('meta[name="theme-color"]').content = theme[routeName] || '#ffffff';
+    document.querySelector('.skip-link').href = '#' + room;
+    for (const link of document.querySelectorAll('.masthead a')) {
+      if (link.hash === '#' + routeName) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    if (isTool) {
-      if (isSimulator) mountSimulator();
-      else window.dispatchEvent(new Event('dianpang:salon'));
-      if (previousRoom !== undefined && previousRoom !== room) {
-        get(isSimulator ? 'simulator' : 'salonTitle').focus({ preventScroll: true });
-      }
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    } else if (previousRoom && previousRoom !== 'home') {
-      const target = hash === '#works' ? get('works') : get('top');
-      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (room === 'simulator') mountSimulator();
+    if (room === 'salon') window.dispatchEvent(new Event('dianpang:salon'));
+    if (room === 'works') {
+      get('streetHero').hidden = routeName === 'favorites';
+      get('galleryTitle').textContent = titles[routeName];
+      window.dispatchEvent(new CustomEvent('dianpang:gallery', {detail:routeName}));
     }
-    previousRoom = room;
+    window.dispatchEvent(new Event('dianpang:room'));
+    window.scrollTo({top:0,behavior:'instant'});
   }
-
-  window.addEventListener('hashchange', route);
+  document.querySelector('.skip-link').addEventListener('click', e => {
+    e.preventDefault();
+    const section = document.querySelector('main > section:not([hidden])');
+    if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
+    section.focus({ preventScroll:true });
+    section.scrollIntoView({block:'start'});
+  });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('hashchange',route);
   route();
 })();
